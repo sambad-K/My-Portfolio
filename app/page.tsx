@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
 import type { MouseEvent } from 'react';
 
@@ -21,8 +21,6 @@ const skills = [
   'MongoDB',
   'JWT / OAuth',
   'OpenCV',
-  'MediaPipe',
-  'Machine Learning',
 ];
 
 const projects = [
@@ -110,8 +108,6 @@ const contactItems = [
 
 export default function Home() {
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  const [contactForm, setContactForm] = useState({ name: '', email: '', message: '' });
-  const [emailStatus, setEmailStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
 
   const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -122,30 +118,7 @@ export default function Home() {
 
   const handleMouseLeave = () => setTilt({ x: 0, y: 0 });
 
-  const handleSendEmail = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setEmailStatus('loading');
-
-    try {
-      const response = await fetch('/api/send-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(contactForm),
-      });
-
-      if (response.ok) {
-        setEmailStatus('success');
-        setContactForm({ name: '', email: '', message: '' });
-        setTimeout(() => setEmailStatus('idle'), 3000);
-      } else {
-        setEmailStatus('error');
-        setTimeout(() => setEmailStatus('idle'), 3000);
-      }
-    } catch (error) {
-      setEmailStatus('error');
-      setTimeout(() => setEmailStatus('idle'), 3000);
-    }
-  };
+  
 
   return (
     <main className="min-h-screen px-6 py-8 lg:px-10 lg:py-10 bg-white">
@@ -194,7 +167,7 @@ export default function Home() {
         </div>
 
         <div
-          className="relative min-h-[420px] overflow-hidden rounded-[2.25rem] border border-gray-200 bg-gradient-to-br from-gray-50 to-white shadow-[0_12px_40px_rgba(0,0,0,0.08)] transition-transform duration-200 ease-out will-change-transform"
+          className="relative min-h-[420px] overflow-hidden rounded-[2.25rem] border border-gray-200 bg-gradient-to-br from-gray-900 to-gray-800 shadow-[0_12px_40px_rgba(0,0,0,0.15)] transition-transform duration-200 ease-out will-change-transform cursor-pointer hover:shadow-[0_16px_48px_rgba(0,0,0,0.25)]"
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
           style={{ transform: `rotateX(${tilt.y}deg) rotateY(${tilt.x}deg)` }}
@@ -206,7 +179,7 @@ export default function Home() {
             className="object-cover"
             priority
           />
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-50/40 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-br from-black/30 to-transparent" />
         </div>
       </section>
 
@@ -272,47 +245,45 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="contact" className="mt-24 rounded-[2rem] border border-[var(--border)] bg-[var(--surface)]/95 px-8 py-12 shadow-[0_28px_80px_rgba(0,0,0,0.16)] backdrop-blur-2xl">
-        <div className="lg:flex lg:items-center lg:justify-between lg:gap-10">
+      <section id="contact" className="mt-24 rounded-[2rem] border border-gray-200 bg-white px-8 py-12 shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
+        <div className="lg:gap-12 lg:items-start">
           <div>
-            <span className="text-[0.78rem] font-semibold uppercase tracking-[0.24em] text-[var(--accent)]">Contact</span>
-            <h2 className="mt-4 text-3xl font-semibold leading-tight text-[var(--text)] sm:text-4xl">
-              Let’s turn your next backend or AI idea into production.
+            <span className="text-[0.78rem] font-semibold uppercase tracking-[0.24em] text-blue-600">Contact</span>
+            <h2 className="mt-4 text-3xl font-semibold leading-tight text-gray-900 sm:text-4xl">
+              Let's turn your idea into production.
             </h2>
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-[var(--muted)]">
-              I’m available for portfolio development, backend architecture, API design, and machine learning
+            <p className="mt-6 max-w-2xl text-lg leading-8 text-gray-600">
+              I'm available for portfolio development, backend architecture, API design, and machine learning
               integrations that stay fast and readable.
             </p>
+            <div className="mt-10 grid gap-4 sm:grid-cols-2">
+              {contactItems.map((contact) => (
+                <a
+                  key={contact.label}
+                  href={contact.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group rounded-[1.5rem] border border-gray-200 bg-gray-50 p-5 transition duration-200 hover:-translate-y-1 hover:border-blue-300 hover:bg-blue-50"
+                >
+                  <div className="flex items-center gap-4 text-gray-900">
+                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-gray-100 text-blue-600 transition duration-200 group-hover:bg-blue-100">
+                      {contact.icon}
+                    </span>
+                    <div>
+                      <p className="text-sm font-semibold uppercase tracking-[0.14em] text-blue-600">{contact.label}</p>
+                      <p className="mt-1 text-sm leading-5 text-gray-600">{contact.value}</p>
+                    </div>
+                  </div>
+                </a>
+              ))}
+            </div>
           </div>
-          <a
-            className="mt-8 inline-flex w-full items-center justify-center rounded-full bg-[var(--accent)] px-8 py-4 text-sm font-semibold text-white transition duration-200 hover:-translate-y-0.5 sm:w-auto"
-            href="mailto:sambadkhatiwada939@gmail.com"
-          >
-            Email Me
-          </a>
-        </div>
-        <div className="mt-10 grid gap-4 sm:grid-cols-2">
-          {contactItems.map((contact) => (
-            <a
-              key={contact.label}
-              href={contact.href}
-              target="_blank"
-              rel="noreferrer"
-              className="group rounded-[1.5rem] border border-[var(--border)] bg-[rgba(255,255,255,0.04)] p-5 transition duration-200 hover:-translate-y-1 hover:border-[rgba(79,140,255,0.28)]"
-            >
-              <div className="flex items-center gap-4 text-[var(--text)]">
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[rgba(255,255,255,0.08)] text-[var(--accent)] transition duration-200 group-hover:bg-[rgba(79,140,255,0.16)]">
-                  {contact.icon}
-                </span>
-                <div>
-                  <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">{contact.label}</p>
-                  <p className="mt-2 text-sm leading-6 text-[var(--muted)]">{contact.value}</p>
-                </div>
-              </div>
-            </a>
-          ))}
+
+          {/* Contact form removed by request */}
         </div>
       </section>
+
+      {/* Image modal removed (email sending removed) */}
     </main>
   );
 }
